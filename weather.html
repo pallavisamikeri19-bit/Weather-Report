@@ -1,119 +1,209 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Weather Report</title>
+
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: linear-gradient(to right, #74ebd5, #ACB6E5);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
-    }
+    
+* {
+  box-sizing: border-box;
+}
 
-    .weather-container {
-      background-color: white;
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-      text-align: center;
-      width: 300px;
-    }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #0f4c81, #2196f3, #6dd5fa);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 20px;
+}
 
-    h1 {
-      margin-bottom: 20px;
-    }
+.weather-container {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 35px 25px;
+  border-radius: 25px;
+  box-shadow: 0 15px 40px rgba(0, 35, 80, 0.25);
+  text-align: center;
+  width: 100%;
+  max-width: 380px;
+}
 
-    input {
-      padding: 10px;
-      width: 80%;
-      border-radius: 6px;
-      border: 1px solid #ccc;
-      margin-bottom: 10px;
-      font-size: 16px;
-    }
+h1 {
+  color: #124b80;
+  font-size: 28px;
+  margin-bottom: 25px;
+}
 
-    button {
-      padding: 10px 20px;
-      border: none;
-      background-color: #3498db;
-      color: white;
-      border-radius: 6px;
-      font-size: 16px;
-      cursor: pointer;
-    }
+input {
+  padding: 14px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #cbdff1;
+  margin-bottom: 15px;
+  font-size: 16px;
+  outline: none;
+}
 
-    button:hover {
-      background-color: #2980b9;
-    }
+input:focus {
+  border-color: #2196f3;
+  box-shadow: 0 0 5px rgba(33, 150, 243, 0.3);
+}
 
-    .weather-result {
-      margin-top: 20px;
-      display: none;
-    }
+button {
+  padding: 13px 20px;
+  width: 100%;
+  border: none;
+  background: linear-gradient(90deg, #1565c0, #2196f3);
+  color: white;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
 
-    .weather-result img {
-      width: 80px;
-    }
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(33, 150, 243, 0.3);
+}
 
-    .error {
-      color: red;
-      margin-top: 10px;
-    }
+.weather-result {
+  margin-top: 25px;
+  display: none;
+  color: #174a75;
+}
+
+.weather-result h2 {
+  font-size: 25px;
+}
+
+.weather-result img {
+  width: 100px;
+}
+
+.weather-result p {
+  font-size: 17px;
+  margin: 12px 0;
+}
+
+#temperature {
+  font-size: 24px;
+  font-weight: bold;
+  color: #1565c0;
+}
+
+.error {
+  color: red;
+  margin-top: 15px;
+}
+
   </style>
 </head>
+
 <body>
 
   <div class="weather-container">
+
     <h1>Weather Report</h1>
-    <input type="text" id="city" placeholder="Enter city name" />
+
+    <input type="text" id="city" placeholder="Enter city name">
+
     <button onclick="getWeather()">Check Weather</button>
 
     <div class="weather-result" id="weatherResult">
       <h2 id="cityName"></h2>
-      <img id="weatherIcon" src="" alt="Weather Icon" />
+      <p id="dateTime"></p>
+
+      <img id="weatherIcon" src="" alt="Weather Icon">
       <p id="description"></p>
       <p id="temperature"></p>
       <p id="humidity"></p>
+      <p id="feelsLike"></p>
+      <p id="windSpeed"></p>
     </div>
 
     <div class="error" id="error"></div>
+
   </div>
 
   <script>
+
     async function getWeather() {
-      const city = document.getElementById("city").value;
-      const apiKey = "YOUR_API_KEY"; // Replace with your OpenWeatherMap API key
-      const url = https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric;
+
+      const city = document.getElementById("city").value.trim();
+
+      // Enter your valid OpenWeatherMap API key here
+     const apiKey = "YOUR_API_KEY";
+
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`;
 
       const weatherResult = document.getElementById("weatherResult");
       const errorDiv = document.getElementById("error");
+
       weatherResult.style.display = "none";
       errorDiv.textContent = "";
 
+      if (city === "") {
+        errorDiv.textContent = "Please enter a city name.";
+        return;
+      }
+
       try {
+
         const response = await fetch(url);
+
         if (!response.ok) {
-          throw new Error("City not found");
+          throw new Error("City not found. Please enter a valid city name.");
         }
 
         const data = await response.json();
 
         document.getElementById("cityName").textContent = data.name;
-        document.getElementById("description").textContent = data.weather[0].description;
-        document.getElementById("temperature").textContent = Temperature: ${data.main.temp} °C;
-        document.getElementById("humidity").textContent = Humidity: ${data.main.humidity}%;
-        document.getElementById("weatherIcon").src = https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png;
+        const now = new Date();
+
+document.getElementById("dateTime").textContent =
+    now.toLocaleString("en-IN", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+        document.getElementById("description").textContent =
+          data.weather[0].description;
+
+        document.getElementById("temperature").textContent =
+          `Temperature: ${data.main.temp} °C`;
+
+        document.getElementById("humidity").textContent =
+          `Humidity: ${data.main.humidity}%`;
+          document.getElementById("feelsLike").textContent =
+    `Feels Like: ${data.main.feels_like} °C`;
+
+document.getElementById("windSpeed").textContent =
+    `Wind Speed: ${data.wind.speed} m/s`;
+
+        document.getElementById("weatherIcon").src =
+          `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
 
         weatherResult.style.display = "block";
+
       } catch (error) {
-        errorDiv.textContent = error.message;
+
+        errorDiv.textContent = "Error: " + error.message;
+        console.log("Weather API Error:", error);
+
       }
+
     }
+
   </script>
 
 </body>
